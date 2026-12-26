@@ -1,53 +1,97 @@
 # ResearchLens
 
-**Academic literature discovery with BM25 and latent semantic retrieval.**
+**Live academic literature discovery, classical and transformer retrieval, and source-grounded AI abstract summaries.**
 
-ResearchLens evolves the original Research Paper Search and Ranking academic project into a portable, publicly deployable browser application. Search a curated snapshot of real OpenAlex publication metadata, experiment with three retrieval methods, filter results, inspect related publications, compare sources, save a local reading list and download citations.
+[Try ResearchLens — public demo](https://researchlens-paper-discovery.recentmile64.chatgpt.site)
 
-## Demo and setup
+ResearchLens evolves the original Research Paper Search and Ranking project into a publicly usable academic discovery application. Search live scholarly metadata, compare ranking approaches, inspect source records, save publications, and export citations. No account or paid inference API key is required.
 
-**[Try the public ResearchLens demo](https://researchlens-paper-discovery.recentmile64.chatgpt.site)** — no sign-in or API key required.
+## What it does
 
-The bundled application needs no account, API key or database. Run from the repository root:
+- Searches the **live OpenAlex API**, with Crossref fallback on source errors. Fetch up to 120 metadata candidates per query (40 per request); author filtering applies to fetched records. Open-access filtering uses OpenAlex; Crossref's OA status is not inferred.
+- Preserves the 838-paper offline OpenAlex snapshot (12 CS/AI research areas), 48-dimensional trained TF-IDF + TruncatedSVD index, BM25 inverted index and RRF baseline.
+- Adds **MiniLM-L6-v2** (pretrained six-layer transformer, 384-dimensional embeddings) to perform on-device cosine similarity reranking and BM25 + MiniLM reciprocal rank fusion. Live model inference reranks up to 40 fetched candidates; offline model inference reranks up to 40 classical shortlist candidates, not the entire corpus.
+- Adds **T5-small**, a pretrained text-to-text encoder-decoder Transformer, for optional AI-generated abstract summaries. The app fetches an abstract from OpenAlex or Crossref on request, never produces a summary from title alone, and labels the source and model. Summaries are not full-text analyses or guaranteed factual.
+- Research-area (offline), publication-year, author and OA filters, citation exports (BibTeX/RIS), metadata comparison of up to three publications, related papers, and browser-local reading lists supporting both snapshot and live results.
+- Explicit fallback for service errors, model failures and unavailable abstracts, race-safe search requests, bounded requests, no server-side account or paid model API, regression tests and CI.
+
+## Quick start
+
+From the repository root:
 
 ```bash
 python -m http.server 8000 --directory dist
 ```
 
-Visit http://localhost:8000. All search and query inference take place in the browser; the Python scripts are used offline for data ingestion and model training.
+Visit http://localhost:8000. Static assets and the offline snapshot are self-contained. A network connection is required for live search and the first model downloads. The first neural query can be slow (MiniLM ONNX weights ~23 MB; T5 downloads additional model files). Subsequent inference benefits from browser/model caches; availability and speed vary by device, browser, network, and cache policy.
 
-The public deployment uses the same static `dist/` assets. You can serve this directory from any static hosting provider.
-
-## What was improved
-
-- Replaced machine-specific paths, unavailable local SentenceTransformer files and embedding artifacts with a reproducible metadata collection and trained index.
-- Collected **838 unique real bibliographic records** across 12 CS/AI topics from OpenAlex, with source IDs, authors, publication year, venue, topic metadata, links, citation counts and access status.
-- Built BM25 keyword scoring, a 48-dimensional latent semantic analysis (TF-IDF + TruncatedSVD) model and reciprocal rank fusion hybrid ranking.
-- Quantized the trained document and projection matrices to int8 for a compact browser-side inference index.
-- Added research-area, year, author and open-access filters, pagination, related-paper recommendations, browser-local bookmarks, comparison of up to three publications and BibTeX/RIS export.
-- Added 26 automated regression tests, a manually curated known-item evaluation, and GitHub Actions CI.
+**Try it:** enter a query such as `retrieval augmented generation`, select **Live literature**, select **Deep semantic · MiniLM** or **Hybrid · BM25 + MiniLM**, and open **Details & related → Generate abstract summary** on a paper with an available source abstract. The Evaluation tab includes a recorded five-method benchmark and an on-device rerun button.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A[OpenAlex metadata API] --> B[Python ingestion and deduplication]
-    B --> C[Publication snapshot JSON]
-    C --> D[TF-IDF + TruncatedSVD]
-    D --> E[Quantized semantic index]
-    C --> F[Browser-side BM25 inverted index]
-    E --> G[Browser semantic query projection]
-    H[User query and filters] --> F
-    H --> G
-    F --> I[Reciprocal rank fusion or individual ranker]
-    G --> I
-    I --> J[Ranked papers and related sources]
-    J --> K[Local reading list and citation export]
+  Q[User query] --> A[Live OpenAlex API]
+  A -->|Source unavailable| B[Crossref API]
+  A --> C[Normalize and deduplicate]
+  B --> C
+  O[838-record offline snapshot] --> D[Candidate generation]
+  C --> D
+  D --> K[BM25]
+  D --> L[TF-IDF + SVD LSA]
+  D --> M[MiniLM transformer embeddings]
+  K --> R[RRF fusion or individual ranker]
+  L --> R
+  M --> R
+  R --> P[Ranked papers]
+  P --> S[Optional source abstract retrieval]
+  S --> T[T5-small summary in Web Worker]
+  P --> E[Save compare export citations]
 ```
 
-Keyword retrieval scores term frequency, rarity and document length. LSA uses title and topic metadata to learn a shared vector space; query tokens are projected using the same vocabulary and IDF. Reciprocal rank fusion combines independently ranked lists using 1/(60+rank). The semantic model is **classical latent semantic analysis, not a neural embedding or LLM**. A query with no recognized terms returns no results rather than inventing recommendations.
+### Retrieval methods
 
-## Build or refresh metadata and index
+| Mode | Implementation |
+|---|---|
+| BM25 | Token overlap, term frequency, inverse document frequency and length normalization |
+| LSA | TF-IDF projected into a 48-dimensional trained SVD space; cosine similarity |
+| BM25 + LSA | Reciprocal rank fusion of the classical rankings |
+| MiniLM | Quantized pretrained `all-MiniLM-L6-v2`; mean pooling + unit norm; 384-dimensional cosine ranking |
+| BM25 + MiniLM | RRF of BM25 and transformer rankings on the same candidates |
+
+RRF combines independent ranks using 1/(60 + rank), not incompatible raw scores. BM25 remains the fast default to avoid downloading a model for every visitor. The neural hybrid mode is available explicitly because it performed best on the recorded **equal-shortlist** experiment, not because a higher-quality result is guaranteed for all searches.
+
+### Models and privacy
+
+Inference runs in a dedicated browser Web Worker with pinned Transformers.js 3.7.3 and pinned Hugging Face model revisions:
+- [MiniLM ONNX](https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9), q8.
+- [T5-small ONNX](https://huggingface.co/Xenova/t5-small/tree/4e0d91096b13cb313b43a14f35fdbb311a6d9728), q8.
+
+Models are integrated, not trained from scratch. We use WASM CPU, quantized weights, bounded batches, and an in-memory embedding cache. Browser fetches live query text from OpenAlex or Crossref (their policies and quotas apply); model files are downloaded from Hugging Face and the runtime from jsDelivr. Query embeddings and T5 text generation are computed locally. Abstract input is limited to the first 300 words, with further tokenizer truncation if needed; generated output can be incomplete or inaccurate. Raw abstracts and summaries are not persisted or bundled. Reading lists persist metadata locally on the visitor's device.
+
+## Reproducible evaluation
+
+**Full snapshot (classical baselines)** — 12 queries, 48 known-relevant query-document pairs, 838 records. See [labels](docs/qrels.json) and [report](dist/data/evaluation.json).
+
+| Retrieval | Recall@10 | NDCG@10 | MRR@10 |
+|---|---:|---:|---:|
+| BM25 | .594 | .549 | .720 |
+| LSA | .492 | .363 | .405 |
+| BM25 + LSA | .594 | .469 | .555 |
+
+**Equal-shortlist benchmark (classical and neural)** — measured in Chrome with WASM on 2026-12-26; all five rankers use the same up-to-40-document classical shortlist per query, and recall uses all known relevant titles. Run it in the Evaluation tab. [Recorded report](dist/data/neural-evaluation.json).
+
+| Retrieval | Recall@10 | NDCG@10 | MRR@10 |
+|---|---:|---:|---:|
+| BM25 | .611 | .517 | .574 |
+| LSA | .515 | .383 | .381 |
+| BM25 + LSA | .569 | .516 | .662 |
+| MiniLM | .613 | .516 | .610 |
+| BM25 + MiniLM | **.619** | **.574** | **.753** |
+
+This is a small, non-exhaustive known-item evaluation, not independently annotated test data. Do not compare the shortlist and full-corpus tables directly: retrieval conditions differ. The results do not measure live search coverage, full-corpus neural recall, or summary fidelity. No claim of universal improvement is made.
+
+## Data refresh and tests
 
 Python 3.12, Node.js 22+.
 
@@ -55,40 +99,22 @@ Python 3.12, Node.js 22+.
 python -m pip install -r requirements.txt
 python scripts/ingest.py --per-query 70
 python scripts/build_index.py
-node --test tests/search.test.mjs
+node --test tests/*.test.mjs
 node scripts/evaluate.mjs
 ```
 
-The ingest script uses the official [OpenAlex API](https://docs.openalex.org/), requesting only bibliographic metadata. OpenAlex may enforce API budgets and rate limits. Set `OPENALEX_API_KEY` as an environment variable if required; never put credentials in the repository or client JavaScript. The optional refresh changes the corpus: update the known-item judgments to match it before running the benchmark. The 838-record packaged snapshot is enough to run without external requests. Data collection deduplicates OpenAlex IDs and DOI, filters records flagged as retracted by the source, and stores the collection timestamp and query provenance. No abstracts, PDFs or full article text are bundled.
+OpenAlex free access and quotas may change. Set `OPENALEX_API_KEY` locally as an environment variable if ingestion requires it; never embed secrets in client JS. Refreshing the snapshot invalidates the fixed known-item benchmark unless labels are reviewed. The existing bundled snapshot needs no external requests.
 
-## Reference evaluation
+GitHub Actions runs the 54 regression tests, JavaScript syntax checks, and the offline classical evaluation on every push. Network adapters are tested with deterministic mocked responses; the live OpenAlex and Crossref endpoints, browser MiniLM inference, T5 generation and neural benchmark were separately exercised in manual integration testing. The mocked neural tests check the vector math, not pretrained model quality.
 
-See [qrels](docs/qrels.json) and [complete evaluation](dist/data/evaluation.json). The 12 queries contain manually selected known-relevant papers based on titles in a fixed corpus, **not exhaustive relevance labels or independent expert annotations**. Additional good papers may be unjudged. Ranking metrics are measured against that small label set, with the same corpus and conditions for every method.
+## Limitations and next steps
 
-| Method | Recall@10 | NDCG@10 | MRR@10 |
-|---|---:|---:|---:|
-| BM25 keyword | 0.594 | **0.549** | **0.720** |
-| Latent semantic | 0.492 | 0.363 | 0.405 |
-| Hybrid RRF | 0.594 | 0.469 | 0.555 |
+- Live metadata discovery is bounded by provider coverage and API availability. It is not an exhaustive index of every paper, and neural reranking does not search all documents in the providers' collections.
+- Only abstracts available through the metadata APIs are summarized; protected PDF full text is not retrieved or processed. The model may omit or misstate details, so verify against the original source before citing. No claim that model output establishes experimental findings.
+- Live metadata may have missing authors, DOI, access status, citation counts or retraction flags. Crossref access status is treated as unknown; check the original publication.
+- On-device models are slower on some mobile or low-memory devices. If model download or inference fails, the app explicitly falls back to BM25 for ranking or reports summary unavailable.
+- Independent relevance annotation, summary factuality evaluation, licensed full-text retrieval, and larger-corpus neural indexing are future work.
 
-Keyword and hybrid tie on known-item recall; keyword achieves higher rank quality on this dataset, so it is the default. Hybrid and semantic modes remain selectable for experimentation. No unsupported improvement claim is made. Median latency is measured in-process after loading the index; it excludes initial download and rendering. Performance varies by device. The report preserves per-query results and the exact corpus hash.
+Source metadata: [OpenAlex API](https://docs.openalex.org/) and [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/). Model inference: [Transformers.js](https://huggingface.co/docs/transformers.js/).
 
-## Verification
-
-```bash
-node --test tests/search.test.mjs
-node --check dist/app.mjs
-```
-
-Tests include corpus/index alignment, unique records, link protocols, tokenization, all retrieval modes, stable results, empty/OOV queries, filters, sorting, related papers, and citation formats.
-
-## Data and limitations
-
-- Source: OpenAlex public scholarly metadata. Visit https://openalex.org and https://docs.openalex.org/; credit the original papers when citing.
-- This is a **bounded, metadata-only snapshot**, not an exhaustive live search of all literature. The search links to arXiv for discovery beyond the indexed collection.
-- Source coverage, citation counts, publication dates, access labels and retraction status may change. Verify each publication and its access rights at the original link.
-- Comparison shows metadata only; the app does not infer experimental claims, reproduce article text, or generate summaries without article evidence.
-- Reading lists are stored locally in the user's browser, not in server-side accounts. No user tracking or external API credentials are required to search the bundled records.
-- Future work: refresh automation, appropriately licensed full-text ingestion, neural embeddings, human-assessed relevance and citation-grounded RAG with verifiable source passages.
-
-Original repository commit history is preserved. This upgrade replaces the earlier Python web-serving approach with offline Python model construction and an independently deployable client-side search engine.
+Original repository history is preserved. This version keeps Python offline model construction, portable static hosting, and browser-local inference.

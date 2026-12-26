@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="ResearchLens is a focused academic literature discovery tool. Search real OpenAlex publication metadata using hybrid retrieval, compare sources and manage a reading list.">
+<meta name="description" content="ResearchLens is a focused academic literature discovery tool. Search live scholarly metadata, compare classical and transformer-based retrieval, generate abstract summaries and manage a reading list.">
 <title>ResearchLens — Discover relevant research</title>
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.mjs"></script>
@@ -12,7 +12,7 @@
 <header class="top"><a class="brand" href="./" aria-label="ResearchLens home"><span class="logo">R</span><span>Research<span class="accent">Lens</span><small>Academic discovery</small></span></a><nav aria-label="Navigation"><button class="tab active" data-view="search">Discover</button><button class="tab" data-view="library">Reading list <span id="saved-count">0</span></button><button class="tab" data-view="benchmark">Evaluation</button></nav><a class="source-link" href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex metadata</a></header>
 <main>
 <section class="intro">
-<div><p class="eyebrow">RESEARCH DISCOVERY</p><h1>Find the research that matters.</h1><p>Explore computer science and AI publications with keyword and latent-semantic retrieval.</p></div>
+<div><p class="eyebrow">RESEARCH DISCOVERY</p><h1>Find the research that matters.</h1><p>Search live scholarly publications or the offline index. Compare classical ranking with on-device AI.</p></div>
 <form id="search-form"><label for="query" class="sr">Search papers</label><div class="search-box"><span aria-hidden="true" class="magnify">⌕</span><input id="query" maxlength="200" placeholder="Try: retrieval augmented generation" autocomplete="off"><button id="search-button" class="primary" type="submit">Search papers</button></div></form>
 <div class="examples"><span>Try a topic:</span><button data-query="retrieval augmented generation">Retrieval-augmented generation</button><button data-query="privacy in federated learning">Federated learning</button><button data-query="time series demand forecasting">Demand forecasting</button></div>
 </section>
@@ -21,7 +21,7 @@
  <div class="workspace">
   <aside class="panel filters">
    <div class="panel-heading"><h2>Refine results</h2><button id="reset" class="text-button">Reset</button></div>
-   <label for="mode">Retrieval method</label><select id="mode"><option value="hybrid">Hybrid · BM25 + LSA</option><option value="keyword" selected>Keyword · BM25</option><option value="semantic">Semantic · LSA</option></select>
+   <label for="scope">Search collection</label><select id="scope"><option value="live" selected>Live literature (OpenAlex / Crossref)</option><option value="snapshot">Offline snapshot (838 papers)</option></select><label for="mode">Retrieval method</label><select id="mode"><option value="hybrid">Hybrid · BM25 + LSA</option><option value="keyword" selected>Keyword · BM25</option><option value="semantic">Semantic · LSA</option><option value="neural">Deep semantic · MiniLM</option><option value="neural-hybrid">Hybrid · BM25 + MiniLM</option></select><p class="mode-note" id="mode-note">Live queries are sent to scholarly metadata services. AI models download only when selected and run on this device.</p>
    <label for="group">Research area</label><select id="group"><option value="">All research areas</option></select>
    <label>Publication year</label><div class="row"><input id="from" type="number" placeholder="From" min="1900" max="2100" aria-label="From year"><input id="to" type="number" placeholder="To" min="1900" max="2100" aria-label="To year"></div>
    <label for="author">Author</label><input id="author" placeholder="Author name" maxlength="100">
@@ -30,10 +30,10 @@
    <div class="index-note"><h3>About this index</h3><p id="index-info">Loading metadata.</p><p>Search uses publication metadata, not full article text. Always check the original paper before citing conclusions.</p></div>
   </aside>
   <section class="results">
-   <div class="results-header"><div><h2 id="results-title">Papers</h2><p id="results-count"></p></div><label class="sort">Sort<select id="sort"><option value="relevance">Relevance</option><option value="year">Newest</option><option value="citations">Most cited</option></select></label></div>
+   <p id="live-status" class="live-status" role="status" hidden></p><div class="results-header"><div><h2 id="results-title">Papers</h2><p id="results-count"></p></div><label class="sort">Sort<select id="sort"><option value="relevance">Relevance</option><option value="year">Newest</option><option value="citations">Most cited</option></select></label></div>
    <div id="comparison-tray" class="comparison-tray" hidden><span id="selection-label"></span><button id="compare" class="primary">Compare selected</button><button id="clear-comparison">Clear</button></div>
    <div id="paper-list" class="papers"></div>
-   <div class="pagination"><button id="prev">Previous</button><span id="page-info"></span><button id="next">Next</button></div>
+   <div class="pagination"><button id="prev">Previous</button><span id="page-info"></span><button id="next">Next</button></div><button id="load-more" class="primary load-more" hidden>Load 40 more live candidates</button>
    <div class="outside"><p>Looking for papers outside the indexed collection?</p><a id="expand-search" target="_blank" rel="noopener noreferrer" href="https://arxiv.org/">Search arXiv</a></div>
   </section>
  </div>
@@ -43,12 +43,12 @@
  <div id="library-list" class="papers"></div>
 </section>
 <section id="benchmark" class="view" hidden>
- <div class="panel"><div class="panel-heading"><div><h2>Search evaluation</h2><p>Reproducible benchmark against a small, manually curated known-relevant-title set.</p></div></div>
+ <div class="panel"><div class="panel-heading"><div><h2>Search evaluation · offline baselines</h2><p>Reproducible benchmark against a small, manually curated known-relevant-title set. Live retrieval and neural ranking are not scored by this table.</p></div></div>
  <div id="eval-cards" class="eval-cards"></div><div class="table-scroll"><table><thead><tr><th>Retrieval mode</th><th>Recall@10</th><th>NDCG@10</th><th>MRR@10</th><th>Median latency</th></tr></thead><tbody id="eval-rows"></tbody></table></div>
  <p class="muted">Known relevant titles are not exhaustive judgments. These metrics characterize the bounded evaluation set, not all research queries. Timings are from an in-process Node.js benchmark and exclude network download.</p><a href="./data/evaluation.json" target="_blank" rel="noopener">View full benchmark report</a></div>
- <div class="panel spaced"><h2>How ranking works</h2><div class="method-grid"><article><h3>BM25</h3><p>Ranks exact term matches with inverse document frequency and length normalization.</p></article><article><h3>Latent semantic analysis</h3><p>Projects TF-IDF query terms into a trained 48-dimensional SVD space; compares cosine similarity against compact document vectors.</p></article><article><h3>Hybrid fusion</h3><p>Combines keyword and semantic ranks through reciprocal rank fusion, avoiding direct mixing of incompatible score scales.</p></article></div></div>
+ <div class="panel spaced"><h2>On-device neural benchmark</h2><p class="muted">Run all five rankers on identical 40-paper offline shortlists for the 12 known-item queries. A recorded benchmark is shown below; rerun it locally to reproduce. Downloads MiniLM and may take a few minutes. These results are not directly comparable with the full-corpus table above.</p><button class="primary" id="run-neural-eval">Run neural benchmark</button> <a href="./data/neural-evaluation.json" target="_blank" rel="noopener">Recorded benchmark report</a><p id="neural-eval-status" class="muted" role="status"></p><div class="table-scroll" id="neural-eval-results" hidden><table><thead><tr><th>Retrieval method</th><th>Recall@10</th><th>NDCG@10</th><th>MRR@10</th></tr></thead><tbody id="neural-eval-rows"></tbody></table></div></div><div class="panel spaced"><h2>How ranking works</h2><div class="method-grid"><article><h3>BM25</h3><p>Ranks exact term matches with inverse document frequency and length normalization.</p></article><article><h3>Latent semantic analysis</h3><p>Projects TF-IDF query terms into a trained 48-dimensional SVD space; compares cosine similarity against compact document vectors.</p></article><article><h3>Hybrid fusion</h3><p>Combines keyword and semantic ranks through reciprocal rank fusion, avoiding direct mixing of incompatible score scales.</p></article><article><h3>Deep semantic · MiniLM</h3><p>Pretrained 384-dimensional transformer sentence embeddings, cosine ranking on a bounded candidate set, and optional BM25 fusion. Runs locally after a model download.</p></article><article><h3>Live discovery</h3><p>OpenAlex API with Crossref fallback, date and author filtering, deduplicated candidates and source links. Limits and metadata coverage vary by provider.</p></article><article><h3>Abstract AI summaries</h3><p>T5-small generates a short summary from an available source abstract. It can omit or misrepresent findings; check the original paper.</p></article></div></div>
 </section>
-<footer><span>ResearchLens · publication metadata sourced from <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>.</span><a href="https://github.com/PavniMishra/ResearchPaperSearchAndRanking" target="_blank" rel="noopener">Source code</a></footer>
+<footer><span>ResearchLens · live metadata from <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> and <a href="https://crossref.org" target="_blank" rel="noopener">Crossref</a>.</span><a href="https://github.com/PavniMishra/ResearchPaperSearchAndRanking" target="_blank" rel="noopener">Source code</a></footer>
 </main>
 <dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title">Paper details</h2><button id="dialog-close" aria-label="Close dialog">×</button></div><div id="dialog-body"></div></dialog>
 <div id="toast" role="status" hidden></div>
