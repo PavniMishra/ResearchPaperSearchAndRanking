@@ -1,0 +1,17 @@
+{
+  "method": "Manually selected known relevant records from publication titles within the fixed OpenAlex snapshot before running the evaluator. These are non-exhaustive binary relevance judgments; unlisted papers are treated as unjudged/zero for scoring. No claim of full expert relevance judgments.",
+  "queries": [
+    {"query":"survey retrieval augmented generation techniques for language models","relevant":["W4389984066","W4403578737","W4402854593","W4416379250","W4406542750"]},
+    {"query":"explainability and interpretability for neural networks on graphs","relevant":["W3116637551","W3000120900"]},
+    {"query":"differential privacy in federated machine learning","relevant":["W3016632787","W4226082367","W4213044365","W3106378891","W3023244064"]},
+    {"query":"detecting foreign objects with computer vision","relevant":["W2947231938","W3158979919","W4403600396"]},
+    {"query":"predicting tourism and travel demand using historical time series","relevant":["W2010134746","W2067284569","W2129214104","W2095551575","W3170873496"]},
+    {"query":"surveys and benchmarks for evaluating language models","relevant":["W4391136507","W4388184238","W4416039600","W4409280355"]},
+    {"query":"machine learning to detect financial statement fraud","relevant":["W1968433094","W2610250061","W4293168907","W4312202779"]},
+    {"query":"optimizing relational database queries and query plans","relevant":["W2167679350","W2151203234","W2159359962","W2121866233","W2158679027"]},
+    {"query":"methods for generating automated software test cases","relevant":["W2101629181","W1979345446","W2325253455"]},
+    {"query":"resource allocation and job scheduling in distributed computing clusters","relevant":["W4394668418","W2521597241","W2037420005","W3156939233","W4385966327"]},
+    {"query":"transformer architectures for medical image segmentation","relevant":["W3127751679","W4384159609","W3168491317","W4312568229"]},
+    {"query":"reinforcement learning for path planning of mobile robots","relevant":["W3088197938","W3037694644","W3004270765"]}
+  ]
+}

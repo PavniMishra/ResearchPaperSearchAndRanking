@@ -1,0 +1,908 @@
+{
+  "methodology": "Manually selected known relevant records from publication titles within the fixed OpenAlex snapshot before running the evaluator. These are non-exhaustive binary relevance judgments; unlisted papers are treated as unjudged/zero for scoring. No claim of full expert relevance judgments.",
+  "scope": "A bounded computer science and AI discovery index, not every published paper.",
+  "papers": 838,
+  "queries": 12,
+  "known_relevant_pairs": 48,
+  "k": 10,
+  "environment": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "index_dimensions": 48,
+  "corpus_sha256": "437d91d9a5d63003e2e1006ca9acdbe84141c74c83fdc54afaa236469999b7c8",
+  "methods": {
+    "keyword": {
+      "recall_at_10": 0.594444,
+      "ndcg_at_10": 0.549078,
+      "mrr_at_10": 0.720238,
+      "median_ms": 0.139008,
+      "timed_queries": 60,
+      "details": [
+        {
+          "query": "survey retrieval augmented generation techniques for language models",
+          "known_relevant": [
+            "W4389984066",
+            "W4403578737",
+            "W4402854593",
+            "W4416379250",
+            "W4406542750"
+          ],
+          "retrieved": [
+            "W4389984066",
+            "W4406840433",
+            "W4407423003",
+            "W4415336731",
+            "W4402854593",
+            "W4391620737",
+            "W4405030361",
+            "W4399354120",
+            "W4411713827",
+            "W4403560390"
+          ],
+          "recall": 0.4,
+          "ndcg": 0.4703652827859579,
+          "mrr": 1
+        },
+        {
+          "query": "explainability and interpretability for neural networks on graphs",
+          "known_relevant": [
+            "W3116637551",
+            "W3000120900"
+          ],
+          "retrieved": [
+            "W4379538713",
+            "W3116637551",
+            "W3095521706",
+            "W4221150249",
+            "W4285818445",
+            "W4406031095",
+            "W3181036294",
+            "W4408323770",
+            "W3088584794",
+            "W4353007232"
+          ],
+          "recall": 0.5,
+          "ndcg": 0.38685280723454163,
+          "mrr": 0.5
+        },
+        {
+          "query": "differential privacy in federated machine learning",
+          "known_relevant": [
+            "W3016632787",
+            "W4226082367",
+            "W4213044365",
+            "W3106378891",
+            "W3023244064"
+          ],
+          "retrieved": [
+            "W3023244064",
+            "W4213044365",
+            "W4226082367",
+            "W4226126236",
+            "W3200400919",
+            "W4391069687",
+            "W3016632787",
+            "W7248204072",
+            "W3106378891",
+            "W4403485134"
+          ],
+          "recall": 1,
+          "ndcg": 0.9378773695257355,
+          "mrr": 1
+        },
+        {
+          "query": "detecting foreign objects with computer vision",
+          "known_relevant": [
+            "W2947231938",
+            "W3158979919",
+            "W4403600396"
+          ],
+          "retrieved": [
+            "W2947231938",
+            "W3158979919",
+            "W4403600396",
+            "W2379551252",
+            "W3041607708",
+            "W7199805383",
+            "W4390072549",
+            "W4415077648",
+            "W4392623031",
+            "W4306149776"
+          ],
+          "recall": 1,
+          "ndcg": 1,
+          "mrr": 1
+        },
+        {
+          "query": "predicting tourism and travel demand using historical time series",
+          "known_relevant": [
+            "W2010134746",
+            "W2067284569",
+            "W2129214104",
+            "W2095551575",
+            "W3170873496"
+          ],
+          "retrieved": [
+            "W2010134746",
+            "W4413104484",
+            "W2623776817",
+            "W2095551575",
+            "W4318069506",
+            "W3170873496",
+            "W2116427954",
+            "W2118017464",
+            "W2067284569",
+            "W2166505250"
+          ],
+          "recall": 0.8,
+          "ndcg": 0.7081372529387284,
+          "mrr": 1
+        },
+        {
+          "query": "surveys and benchmarks for evaluating language models",
+          "known_relevant": [
+            "W4391136507",
+            "W4388184238",
+            "W4416039600",
+            "W4409280355"
+          ],
+          "retrieved": [
+            "W4388184238",
+            "W4404571255",
+            "W4393178085",
+            "W4416618442",
+            "W4403578754",
+            "W4414930013",
+            "W7118005722",
+            "W7171931753",
+            "W4403493226",
+            "W7250807878"
+          ],
+          "recall": 0.25,
+          "ndcg": 0.3903800499921017,
+          "mrr": 1
+        },
+        {
+          "query": "machine learning to detect financial statement fraud",
+          "known_relevant": [
+            "W1968433094",
+            "W2610250061",
+            "W4293168907",
+            "W4312202779"
+          ],
+          "retrieved": [
+            "W1968433094",
+            "W2610250061",
+            "W7239371100",
+            "W7154971843",
+            "W4384344308",
+            "W4410177501",
+            "W4391734419",
+            "W7160431427",
+            "W7147663884",
+            "W4412116287"
+          ],
+          "recall": 0.5,
+          "ndcg": 0.6366824387328317,
+          "mrr": 1
+        },
+        {
+          "query": "optimizing relational database queries and query plans",
+          "known_relevant": [
+            "W2167679350",
+            "W2151203234",
+            "W2159359962",
+            "W2121866233",
+            "W2158679027"
+          ],
+          "retrieved": [
+            "W2371133422",
+            "W2366355910",
+            "W2366833285",
+            "W2730314623",
+            "W7220005552",
+            "W2751458471",
+            "W2151203234",
+            "W3150560747",
+            "W3146064197",
+            "W3147906396"
+          ],
+          "recall": 0.2,
+          "ndcg": 0.11305340175787204,
+          "mrr": 0.14285714285714285
+        },
+        {
+          "query": "methods for generating automated software test cases",
+          "known_relevant": [
+            "W2101629181",
+            "W1979345446",
+            "W2325253455"
+          ],
+          "retrieved": [
+            "W2325253455",
+            "W947903091",
+            "W2101629181",
+            "W1979345446",
+            "W4308419356",
+            "W7220020170",
+            "W2056732900",
+            "W2789269692",
+            "W3033024692",
+            "W2024037668"
+          ],
+          "recall": 1,
+          "ndcg": 0.9060254355346823,
+          "mrr": 1
+        },
+        {
+          "query": "resource allocation and job scheduling in distributed computing clusters",
+          "known_relevant": [
+            "W4394668418",
+            "W2521597241",
+            "W2037420005",
+            "W3156939233",
+            "W4385966327"
+          ],
+          "retrieved": [
+            "W3199598552",
+            "W4408182811",
+            "W4385966327",
+            "W4416323641",
+            "W2521597241",
+            "W4240673404",
+            "W2883910734",
+            "W2044059484",
+            "W7160170996",
+            "W4293731856"
+          ],
+          "recall": 0.4,
+          "ndcg": 0.30078518014914984,
+          "mrr": 0.3333333333333333
+        },
+        {
+          "query": "transformer architectures for medical image segmentation",
+          "known_relevant": [
+            "W3127751679",
+            "W4384159609",
+            "W3168491317",
+            "W4312568229"
+          ],
+          "retrieved": [
+            "W3158002704",
+            "W4384159609",
+            "W4312568229",
+            "W4362602094",
+            "W4382998948",
+            "W4311088269",
+            "W3168491317",
+            "W2764063958",
+            "W2188119724",
+            "W2141247942"
+          ],
+          "recall": 0.75,
+          "ndcg": 0.5716190970674814,
+          "mrr": 0.5
+        },
+        {
+          "query": "reinforcement learning for path planning of mobile robots",
+          "known_relevant": [
+            "W3088197938",
+            "W3037694644",
+            "W3004270765"
+          ],
+          "retrieved": [
+            "W3090434134",
+            "W2153909767",
+            "W4387425372",
+            "W4395466958",
+            "W3088314378",
+            "W3088197938",
+            "W3170533301",
+            "W2736057540",
+            "W2037069310",
+            "W2965996200"
+          ],
+          "recall": 0.3333333333333333,
+          "ndcg": 0.16716045496620227,
+          "mrr": 0.16666666666666666
+        }
+      ]
+    },
+    "semantic": {
+      "recall_at_10": 0.491667,
+      "ndcg_at_10": 0.363119,
+      "mrr_at_10": 0.404597,
+      "median_ms": 0.971665,
+      "timed_queries": 60,
+      "details": [
+        {
+          "query": "survey retrieval augmented generation techniques for language models",
+          "known_relevant": [
+            "W4389984066",
+            "W4403578737",
+            "W4402854593",
+            "W4416379250",
+            "W4406542750"
+          ],
+          "retrieved": [
+            "W4389984066",
+            "W4406840433",
+            "W4407423003",
+            "W4402854593",
+            "W4416379250",
+            "W4405030361",
+            "W4415336731",
+            "W4414888095",
+            "W4415152171",
+            "W4399354120"
+          ],
+          "recall": 0.6,
+          "ndcg": 0.6164336326286644,
+          "mrr": 1
+        },
+        {
+          "query": "explainability and interpretability for neural networks on graphs",
+          "known_relevant": [
+            "W3116637551",
+            "W3000120900"
+          ],
+          "retrieved": [
+            "W4224273041",
+            "W3088584794",
+            "W3095521706",
+            "W3198212763",
+            "W2943931381",
+            "W4416260998",
+            "W3037242362",
+            "W2943959761",
+            "W2150120952",
+            "W4353007232"
+          ],
+          "recall": 0,
+          "ndcg": 0,
+          "mrr": 0
+        },
+        {
+          "query": "differential privacy in federated machine learning",
+          "known_relevant": [
+            "W3016632787",
+            "W4226082367",
+            "W4213044365",
+            "W3106378891",
+            "W3023244064"
+          ],
+          "retrieved": [
+            "W4389147991",
+            "W3200400919",
+            "W4321327777",
+            "W7248204072",
+            "W7135016519",
+            "W7223862044",
+            "W3023244064",
+            "W3019437576",
+            "W3016632787",
+            "W4412837190"
+          ],
+          "recall": 0.4,
+          "ndcg": 0.21515079688078367,
+          "mrr": 0.14285714285714285
+        },
+        {
+          "query": "detecting foreign objects with computer vision",
+          "known_relevant": [
+            "W2947231938",
+            "W3158979919",
+            "W4403600396"
+          ],
+          "retrieved": [
+            "W2341629749",
+            "W3041607708",
+            "W3158979919",
+            "W2947231938",
+            "W4392623031",
+            "W7199805383",
+            "W3182306360",
+            "W4415077648",
+            "W3082854187",
+            "W2379551252"
+          ],
+          "recall": 0.6666666666666666,
+          "ndcg": 0.4367467095119258,
+          "mrr": 0.3333333333333333
+        },
+        {
+          "query": "predicting tourism and travel demand using historical time series",
+          "known_relevant": [
+            "W2010134746",
+            "W2067284569",
+            "W2129214104",
+            "W2095551575",
+            "W3170873496"
+          ],
+          "retrieved": [
+            "W2010134746",
+            "W2623776817",
+            "W4413104484",
+            "W2095551575",
+            "W2118017464",
+            "W2067284569",
+            "W2129214104",
+            "W2116427954",
+            "W2166505250",
+            "W4318069506"
+          ],
+          "recall": 0.8,
+          "ndcg": 0.7190932595736889,
+          "mrr": 1
+        },
+        {
+          "query": "surveys and benchmarks for evaluating language models",
+          "known_relevant": [
+            "W4391136507",
+            "W4388184238",
+            "W4416039600",
+            "W4409280355"
+          ],
+          "retrieved": [
+            "W4416618442",
+            "W4404571255",
+            "W4393178085",
+            "W4388184238",
+            "W4414930013",
+            "W4388718089",
+            "W4413289966",
+            "W7126254970",
+            "W7118005722",
+            "W4414091824"
+          ],
+          "recall": 0.25,
+          "ndcg": 0.16812753627111746,
+          "mrr": 0.25
+        },
+        {
+          "query": "machine learning to detect financial statement fraud",
+          "known_relevant": [
+            "W1968433094",
+            "W2610250061",
+            "W4293168907",
+            "W4312202779"
+          ],
+          "retrieved": [
+            "W4412116287",
+            "W4407389776",
+            "W4410177501",
+            "W4293168907",
+            "W7154971843",
+            "W7160431427",
+            "W7147663884",
+            "W4401295233",
+            "W4384344308",
+            "W4403563041"
+          ],
+          "recall": 0.25,
+          "ndcg": 0.16812753627111746,
+          "mrr": 0.25
+        },
+        {
+          "query": "optimizing relational database queries and query plans",
+          "known_relevant": [
+            "W2167679350",
+            "W2151203234",
+            "W2159359962",
+            "W2121866233",
+            "W2158679027"
+          ],
+          "retrieved": [
+            "W2371133422",
+            "W787995052",
+            "W3147906396",
+            "W3150560747",
+            "W3146064197",
+            "W4405721311",
+            "W2352798145",
+            "W2393951064",
+            "W2167679350",
+            "W2365999782"
+          ],
+          "recall": 0.2,
+          "ndcg": 0.10209739512291163,
+          "mrr": 0.1111111111111111
+        },
+        {
+          "query": "methods for generating automated software test cases",
+          "known_relevant": [
+            "W2101629181",
+            "W1979345446",
+            "W2325253455"
+          ],
+          "retrieved": [
+            "W2325253455",
+            "W2101629181",
+            "W947903091",
+            "W1965711102",
+            "W1979345446",
+            "W2024037668",
+            "W143451441",
+            "W4253917536",
+            "W3130360084",
+            "W1988281319"
+          ],
+          "recall": 1,
+          "ndcg": 0.9469024295259745,
+          "mrr": 1
+        },
+        {
+          "query": "resource allocation and job scheduling in distributed computing clusters",
+          "known_relevant": [
+            "W4394668418",
+            "W2521597241",
+            "W2037420005",
+            "W3156939233",
+            "W4385966327"
+          ],
+          "retrieved": [
+            "W2625144095",
+            "W1973322784",
+            "W2028506488",
+            "W4412802993",
+            "W4408182811",
+            "W2044059484",
+            "W3106172335",
+            "W4385966327",
+            "W3137662594",
+            "W2521597241"
+          ],
+          "recall": 0.4,
+          "ndcg": 0.20503241819862084,
+          "mrr": 0.125
+        },
+        {
+          "query": "transformer architectures for medical image segmentation",
+          "known_relevant": [
+            "W3127751679",
+            "W4384159609",
+            "W3168491317",
+            "W4312568229"
+          ],
+          "retrieved": [
+            "W3158002704",
+            "W4200485593",
+            "W2923997689",
+            "W2799597343",
+            "W2131006320",
+            "W3006169930",
+            "W4384159609",
+            "W3168491317",
+            "W4312568229",
+            "W3127751679"
+          ],
+          "recall": 1,
+          "ndcg": 0.483639123806428,
+          "mrr": 0.14285714285714285
+        },
+        {
+          "query": "reinforcement learning for path planning of mobile robots",
+          "known_relevant": [
+            "W3088197938",
+            "W3037694644",
+            "W3004270765"
+          ],
+          "retrieved": [
+            "W3090434134",
+            "W3088197938",
+            "W2210721416",
+            "W4387425372",
+            "W4285818829",
+            "W3208321106",
+            "W4318483688",
+            "W3088314378",
+            "W4395466958",
+            "W4282598608"
+          ],
+          "recall": 0.3333333333333333,
+          "ndcg": 0.2960819109658652,
+          "mrr": 0.5
+        }
+      ]
+    },
+    "hybrid": {
+      "recall_at_10": 0.594444,
+      "ndcg_at_10": 0.469208,
+      "mrr_at_10": 0.55496,
+      "median_ms": 1.26838,
+      "timed_queries": 60,
+      "details": [
+        {
+          "query": "survey retrieval augmented generation techniques for language models",
+          "known_relevant": [
+            "W4389984066",
+            "W4403578737",
+            "W4402854593",
+            "W4416379250",
+            "W4406542750"
+          ],
+          "retrieved": [
+            "W4389984066",
+            "W4406840433",
+            "W4407423003",
+            "W4402854593",
+            "W4415336731",
+            "W4405030361",
+            "W4416379250",
+            "W4399354120",
+            "W4411713827",
+            "W4391620737"
+          ],
+          "recall": 0.6,
+          "ndcg": 0.5982819568741946,
+          "mrr": 1
+        },
+        {
+          "query": "explainability and interpretability for neural networks on graphs",
+          "known_relevant": [
+            "W3116637551",
+            "W3000120900"
+          ],
+          "retrieved": [
+            "W3095521706",
+            "W3088584794",
+            "W3198212763",
+            "W4224273041",
+            "W3037242362",
+            "W2943959761",
+            "W2150120952",
+            "W4379538713",
+            "W2943931381",
+            "W3116637551"
+          ],
+          "recall": 0.5,
+          "ndcg": 0.17723928678404774,
+          "mrr": 0.1
+        },
+        {
+          "query": "differential privacy in federated machine learning",
+          "known_relevant": [
+            "W3016632787",
+            "W4226082367",
+            "W4213044365",
+            "W3106378891",
+            "W3023244064"
+          ],
+          "retrieved": [
+            "W3200400919",
+            "W3023244064",
+            "W7248204072",
+            "W4389147991",
+            "W3016632787",
+            "W3019437576",
+            "W4213044365",
+            "W4403485134",
+            "W7223862044",
+            "W3140753276"
+          ],
+          "recall": 0.6,
+          "ndcg": 0.45824474400474136,
+          "mrr": 0.5
+        },
+        {
+          "query": "detecting foreign objects with computer vision",
+          "known_relevant": [
+            "W2947231938",
+            "W3158979919",
+            "W4403600396"
+          ],
+          "retrieved": [
+            "W2947231938",
+            "W3158979919",
+            "W3041607708",
+            "W7199805383",
+            "W2341629749",
+            "W2379551252",
+            "W4392623031",
+            "W4403600396",
+            "W4415077648",
+            "W4390072549"
+          ],
+          "recall": 1,
+          "ndcg": 0.9134015924715543,
+          "mrr": 1
+        },
+        {
+          "query": "predicting tourism and travel demand using historical time series",
+          "known_relevant": [
+            "W2010134746",
+            "W2067284569",
+            "W2129214104",
+            "W2095551575",
+            "W3170873496"
+          ],
+          "retrieved": [
+            "W2010134746",
+            "W4413104484",
+            "W2623776817",
+            "W2095551575",
+            "W2118017464",
+            "W2067284569",
+            "W2116427954",
+            "W3170873496",
+            "W4318069506",
+            "W2129214104"
+          ],
+          "recall": 1,
+          "ndcg": 0.8110722760144377,
+          "mrr": 1
+        },
+        {
+          "query": "surveys and benchmarks for evaluating language models",
+          "known_relevant": [
+            "W4391136507",
+            "W4388184238",
+            "W4416039600",
+            "W4409280355"
+          ],
+          "retrieved": [
+            "W4404571255",
+            "W4416618442",
+            "W4388184238",
+            "W4393178085",
+            "W4414930013",
+            "W7118005722",
+            "W4388718089",
+            "W4413289966",
+            "W4391136507",
+            "W4414091824"
+          ],
+          "recall": 0.5,
+          "ndcg": 0.312706129752478,
+          "mrr": 0.3333333333333333
+        },
+        {
+          "query": "machine learning to detect financial statement fraud",
+          "known_relevant": [
+            "W1968433094",
+            "W2610250061",
+            "W4293168907",
+            "W4312202779"
+          ],
+          "retrieved": [
+            "W7154971843",
+            "W4410177501",
+            "W4412116287",
+            "W1968433094",
+            "W4384344308",
+            "W7147663884",
+            "W4407389776",
+            "W7160431427",
+            "W7239371100",
+            "W4401295233"
+          ],
+          "recall": 0.25,
+          "ndcg": 0.16812753627111746,
+          "mrr": 0.25
+        },
+        {
+          "query": "optimizing relational database queries and query plans",
+          "known_relevant": [
+            "W2167679350",
+            "W2151203234",
+            "W2159359962",
+            "W2121866233",
+            "W2158679027"
+          ],
+          "retrieved": [
+            "W2371133422",
+            "W3147906396",
+            "W3146064197",
+            "W3150560747",
+            "W787995052",
+            "W2393951064",
+            "W2167679350",
+            "W2360165400",
+            "W2366355910",
+            "W2352798145"
+          ],
+          "recall": 0.2,
+          "ndcg": 0.11305340175787204,
+          "mrr": 0.14285714285714285
+        },
+        {
+          "query": "methods for generating automated software test cases",
+          "known_relevant": [
+            "W2101629181",
+            "W1979345446",
+            "W2325253455"
+          ],
+          "retrieved": [
+            "W2325253455",
+            "W947903091",
+            "W2101629181",
+            "W1979345446",
+            "W2024037668",
+            "W4308419356",
+            "W2789269692",
+            "W3154325595",
+            "W1965711102",
+            "W4253917536"
+          ],
+          "recall": 1,
+          "ndcg": 0.9060254355346823,
+          "mrr": 1
+        },
+        {
+          "query": "resource allocation and job scheduling in distributed computing clusters",
+          "known_relevant": [
+            "W4394668418",
+            "W2521597241",
+            "W2037420005",
+            "W3156939233",
+            "W4385966327"
+          ],
+          "retrieved": [
+            "W4408182811",
+            "W4385966327",
+            "W1973322784",
+            "W2044059484",
+            "W2521597241",
+            "W2028506488",
+            "W3199598552",
+            "W2625144095",
+            "W4240673404",
+            "W4412802993"
+          ],
+          "recall": 0.4,
+          "ndcg": 0.34519134224686937,
+          "mrr": 0.5
+        },
+        {
+          "query": "transformer architectures for medical image segmentation",
+          "known_relevant": [
+            "W3127751679",
+            "W4384159609",
+            "W3168491317",
+            "W4312568229"
+          ],
+          "retrieved": [
+            "W3158002704",
+            "W4384159609",
+            "W4312568229",
+            "W4200485593",
+            "W3168491317",
+            "W4311088269",
+            "W2799597343",
+            "W2131006320",
+            "W2923997689",
+            "W3006169930"
+          ],
+          "recall": 0.75,
+          "ndcg": 0.592512031964586,
+          "mrr": 0.5
+        },
+        {
+          "query": "reinforcement learning for path planning of mobile robots",
+          "known_relevant": [
+            "W3088197938",
+            "W3037694644",
+            "W3004270765"
+          ],
+          "retrieved": [
+            "W3090434134",
+            "W4387425372",
+            "W3088197938",
+            "W4395466958",
+            "W3088314378",
+            "W2153909767",
+            "W3208321106",
+            "W2210721416",
+            "W2037069310",
+            "W4285818829"
+          ],
+          "recall": 0.3333333333333333,
+          "ndcg": 0.23463936301137822,
+          "mrr": 0.3333333333333333
+        }
+      ]
+    }
+  }
+}

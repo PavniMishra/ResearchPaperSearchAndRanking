@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import crypto from "node:crypto";
+import {SearchEngine,tokenize,citation,bibtex,ris} from "../dist/search.mjs";
+const raw=fs.readFileSync(new URL("../dist/data/papers.json",import.meta.url));
+const data=JSON.parse(raw),index=JSON.parse(fs.readFileSync(new URL("../dist/data/index.json",import.meta.url),"utf8"));
+const engine=new SearchEngine(data,index);
+test("corpus digest matches index",()=>assert.equal(crypto.createHash("sha256").update(raw).digest("hex"),index.corpusSha256));
+test("unique IDs and DOIs",()=>{assert.equal(new Set(data.papers.map(p=>p.id)).size,data.papers.length);const doi=data.papers.map(p=>p.doi?.toLowerCase()).filter(Boolean);assert.equal(new Set(doi).size,doi.length)});
+test("all records are linked and title-bearing",()=>{for(const p of data.papers){assert.ok(p.title&&p.year&&p.id);assert.equal(new URL(p.url).protocol,"https:");assert.ok(p.citations>=0)}});
+test("no copied full text or abstracts",()=>assert.ok(data.papers.every(p=>!("abstract" in p)&&!("fulltext" in p))));
+test("tokenizer normalizes unicode and removes stopwords",()=>assert.deepEqual(tokenize("A Café, graphs and ML!"),["cafe","graphs","ml"]));
+test("index rejects wrong alignment",()=>assert.throws(()=>new SearchEngine(data,{...index,paperIds:[...index.paperIds].reverse()})));
+test("index rejects corrupted binary",()=>assert.throws(()=>new SearchEngine(data,{...index,documents:"AA=="})));
+for(const mode of ["keyword","semantic","hybrid"]){
+ test(mode+" produces relevant results for known research query",()=>{const found=engine.search("RAG retrieval augmented generation",{mode});assert.ok(found.length>=5);assert.ok(found.slice(0,10).some(x=>x.paper.groups.includes("RAG")));assert.equal(new Set(found.map(x=>x.paper.id)).size,found.length)});
+ test(mode+" is deterministic",()=>assert.deepEqual(engine.search("graph neural networks",{mode}).slice(0,10),engine.search("graph neural networks",{mode}).slice(0,10)));
+ test(mode+" handles empty and out-of-vocabulary query",()=>{assert.equal(engine.search("",{mode}).length,data.papers.length);assert.equal(engine.search("zxqzzvvv",{mode}).length,0)});
+}
+test("keyword retrieval finds exact title",()=>{const p=engine.papers.find(x=>x.id==="W4389984066");assert.ok(engine.search(p.title,{mode:"keyword"}).slice(0,3).some(x=>x.paper.id===p.id))});
+test("filters work together",()=>{const rows=engine.search("",{filters:{oa:true,group:"RAG",from:2022,to:2026}});assert.ok(rows.length>0);assert.ok(rows.every(r=>r.paper.openAccess&&r.paper.groups.includes("RAG")&&r.paper.year>=2022&&r.paper.year<=2026))});
+test("author filter uses case-insensitive match",()=>{const p=data.papers.find(x=>x.authors.length);const rows=engine.search("",{filters:{author:p.authors[0].toUpperCase()}});assert.ok(rows.some(r=>r.paper.id===p.id))});
+test("sort by newest",()=>{const rows=engine.search("graph",{sort:"year"});assert.ok(rows.every((r,i)=>i===0||rows[i-1].paper.year>=r.paper.year))});
+test("sort by cited count",()=>{const rows=engine.search("graph",{sort:"citations"});assert.ok(rows.every((r,i)=>i===0||rows[i-1].paper.citations>=r.paper.citations))});
+test("related excludes self and is bounded",()=>{const p=data.papers.find(x=>x.id==="W4389984066");const r=engine.related(p.id,5);assert.ok(r.length>0&&r.length<=5);assert.ok(r.every(x=>x.paper.id!==p.id));assert.deepEqual(engine.related("missing"),[])});
+test("citation retains source and title",()=>{const p=data.papers[0];assert.ok(citation(p).includes(p.title));assert.ok(citation(p).includes(p.doi||p.url));assert.ok(bibtex(p).startsWith("@article{"));assert.ok(ris(p).includes("ER  - "))});
+test("unsupported search modes rejected",()=>assert.throws(()=>engine.search("x",{mode:"bogus"})));
+test("inverted query results are constrained by filters",()=>{const r=engine.search("graph neural networks",{filters:{group:"Graph ML",from:2020}});assert.ok(r.length&&r.every(x=>x.paper.groups.includes("Graph ML")&&x.paper.year>=2020))});
+test("every qrel id exists",()=>{const q=JSON.parse(fs.readFileSync(new URL("../docs/qrels.json",import.meta.url),"utf8"));for(const item of q.queries)for(const id of item.relevant)assert.ok(engine.byId.has(id))});
