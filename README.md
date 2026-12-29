@@ -2,7 +2,7 @@
 
 **Live academic literature discovery, classical and transformer retrieval, and source-grounded AI abstract summaries.**
 
-[Try ResearchLens — public demo](https://researchlens-paper-discovery.recentmile64.chatgpt.site)
+[Try ResearchLens — live GitHub Pages demo](https://pavnimishra.github.io/ResearchPaperSearchAndRanking/)
 
 ResearchLens evolves the original Research Paper Search and Ranking project into a publicly usable academic discovery application. Search live scholarly metadata, compare ranking approaches, inspect source records, save publications, and export citations. No account or paid inference API key is required.
 
