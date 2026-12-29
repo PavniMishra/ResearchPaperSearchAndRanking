@@ -1,0 +1,8 @@
+import test from "node:test";import assert from "node:assert/strict";import {findGaps} from "../dist/gaps.mjs";import {judgment,summarizeJudgments,REVIEW_QUERIES} from "../dist/review.mjs";
+test("sparse topic intersections retain source evidence and dedupe",()=>{const papers=[...Array.from({length:4},(_,i)=>({id:"a"+i,title:"A"+i,topics:["Vision"],url:"https://example.org/a",year:2020})),...Array.from({length:4},(_,i)=>({id:"b"+i,title:"B"+i,topics:["Privacy"],url:"https://example.org/b",year:2021}))];const r=findGaps([...papers,papers[0]]);assert.equal(r.sampleSize,8);assert.equal(r.gaps[0].joint,0);assert.equal(r.gaps[0].expected,2);assert.equal(r.gaps[0].examples[0].length,3)});
+test("no evidence, no gap claim",()=>assert.deepEqual(findGaps([{id:"1",topics:[]}]).gaps,[]));
+test("fully co-occurring topics are not gaps",()=>assert.equal(findGaps(Array.from({length:8},(_,i)=>({id:String(i),topics:["A","B"]}))).gaps.length,0));
+test("study tasks are not labels",()=>assert.equal(new Set(REVIEW_QUERIES).size,24));
+const payload={query:"test",paperId:"W1",title:"T",url:"https://example.org",rank:1,mode:"keyword",relevance:3,reviewer:"r01"};
+test("review validation and fidelity consent",()=>{assert.throws(()=>judgment({...payload,relevance:5}));assert.throws(()=>judgment({...payload,fidelity:"supported"}));assert.equal(judgment({...payload,fidelity:"supported",summaryReviewed:true}).fidelity,"supported")});
+test("duplicate judgments overwrite and score only judged results",()=>{const r=judgment(payload),s=summarizeJudgments([r,{...r,relevance:0},{...r,rank:2,paperId:"W2"}]);assert.equal(s.judgments,2);assert.equal(s.byMode.keyword.judgedPrecision,.5);assert.equal(s.reviewers,1)});

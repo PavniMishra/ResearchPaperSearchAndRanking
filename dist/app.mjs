@@ -3,6 +3,8 @@ import {liveSearch,filterLive,dedupe,getAbstract,MAX_LIVE} from "./live.mjs";
 import {classicalRank,modelText,neuralRank,neuralCandidates,bm25,fuse,sortRows} from "./rank.mjs";
 import {infer} from "./ai.mjs";
 import {evaluateShortlist} from "./benchmark.mjs";
+import {findGaps} from "./gaps.mjs";
+import {REVIEW_QUERIES,judgment,summarizeJudgments} from "./review.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
 const num=x=>Number(x).toLocaleString();
@@ -22,6 +24,8 @@ function recordsSaved(){return [...saved].map(id=>catalog.get(id)).filter(Boolea
 function liveKey(q,f){return JSON.stringify([q,f.from,f.to,f.oa])}
 function scopeIsLive(){return $("scope").value==="live"&&!!query}
 const PAGE=10;
+let completedSearch={query:"",mode:"keyword",desc:"",rows:[]};
+let reviews=[];try{reviews=JSON.parse(localStorage.getItem("researchlens.reviews.v1")||"[]");if(!Array.isArray(reviews))reviews=[]}catch{}
 function toast(text){$("toast").textContent=text;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000)}
 function saveStore(){try{localStorage.setItem("researchlens.saved.v1",JSON.stringify([...saved]));localStorage.setItem("researchlens.saved-records.v2",JSON.stringify(recordsSaved().filter(p=>!engine?.byId.has(p.id))));}catch{toast("Browser storage unavailable; list kept for this session.")}$("saved-count").textContent=saved.size}
 function toggleSaved(id){
@@ -115,7 +119,7 @@ async function runSearch(resetPage=true,loadMore=false){
  if(!current())return;
  results=rows||[];if(page*PAGE>=results.length)page=0;
  $("results-count").textContent=num(results.length)+" ranked results · "+((performance.now()-t)/1000).toFixed(2)+" s elapsed";
- status(desc);renderPage();
+ completedSearch={query,mode,desc,rows:results.slice()};status(desc);renderPage();if(view==="gaps")renderGaps();if(view==="review")renderReview();
 }
 
 function renderPage(){
@@ -194,7 +198,7 @@ async function showRecordedNeural(){
 }
 function switchView(which){
  view=which;document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==which);document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===which));
- if(!engine)return;if(which==="library")renderLibrary();else if(which==="benchmark"){loadBenchmark().catch(e=>toast(e.message));showRecordedNeural()}else runSearch(false);
+ if(!engine)return;if(which==="library")renderLibrary();else if(which==="benchmark"){loadBenchmark().catch(e=>toast(e.message));showRecordedNeural()}else if(which==="gaps")renderGaps();else if(which==="review")renderReview();else runSearch(false);
 }
 function setQuery(q){
  query=String(q||"").trim().slice(0,200);$("query").value=query;
@@ -222,4 +226,26 @@ async function init(){
   switchView(view);
  }catch(e){$("status").textContent="Could not load the research index. Please reload the page. "+e.message;$("status").setAttribute("role","alert")}
 }
+
+function renderGaps(){
+ const host=$("gap-results");host.replaceChildren();const {query:q,desc,rows}=completedSearch;
+ if(!q){host.append(el("p","Search a topic in Discover first. A gap scan uses its most recently completed ranked results.","muted"));return}
+ const r=findGaps(rows);host.append(el("h3","Coverage scan: "+q),el("p",r.annotated+" of "+r.sampleSize+" unique ranked papers supply topic metadata. "+desc,"muted"));
+ if(!r.gaps.length){host.append(el("p","Insufficient topic coverage or no qualifying sparse co-occurrences. Crossref records do not supply comparable topic labels.","empty"));return}
+ for(const g of r.gaps){const card=el("article",undefined,"paper");card.append(el("h3",g.topics.join(" + ")),el("p",g.support[0]+" and "+g.support[1]+" papers mention the topics separately or jointly; "+g.joint+" mention both (independence reference "+g.expected.toFixed(1)+").","muted"));
+ g.examples.forEach((items,i)=>{card.append(el("strong","Example source records: "+g.topics[i]));for(const p of items){const row=el("p");row.append(link(p.title+" ("+p.year+")",p.url));card.append(row)}});card.append(action("Search this combination",()=>setQuery(g.query),"primary"));host.append(card)}
+}
+function renderReview(){
+ const host=$("review-results");host.replaceChildren();const s=summarizeJudgments(reviews);$("review-status").textContent=s.judgments+" judgments · "+s.reviewers+" reviewer codes · "+s.queries+" queries · "+s.summaryReviews+" source-abstract reviews. Local records, not independently verified.";
+ const {query:q,mode,rows}=completedSearch;if(!q||!rows.length){host.append(el("p","Run a search or select a task below, then return to this tab to review up to 10 ranked results.","muted"));return}
+ host.append(el("h3","Review: "+q),el("p","Ranking mode: "+mode+". Mark each result after reading its source. 0 = irrelevant; 1 = weakly relevant; 2 = relevant; 3 = highly relevant.","muted"));
+ rows.slice(0,10).forEach(({paper:p},i)=>{const card=el("article",undefined,"paper");card.append(link((i+1)+". "+p.title,p.url),el("p",p.year+" · "+(p.venue||"Publication"),"muted"));const select=el("select");select.setAttribute("aria-label","Relevance for "+p.title);for(const [value,label] of [["","Choose relevance"],["0","0 · irrelevant"],["1","1 · weak"],["2","2 · relevant"],["3","3 · highly relevant"]]){const opt=el("option",label);opt.value=value;select.append(opt)}
+ const fidelity=el("select");fidelity.setAttribute("aria-label","Optional source-abstract fidelity");for(const [value,label] of [["","Not reviewed"],["supported","Fully supported"],["partly_supported","Partly supported"],["unsupported","Unsupported"],["unclear","Unclear"]]){const opt=el("option",label);opt.value=value;fidelity.append(opt)}const check=el("input");check.type="checkbox";const label=el("label",undefined,"check");label.append(check,el("span","I compared the actual generated summary with the source abstract (optional)."));
+ const msg=el("p","","muted");card.append(el("label","Relevance"),select,action("Open details and generate summary",()=>showDetail(p)),label,fidelity,action("Save judgment",()=>{try{if(select.value==="")throw Error("Select relevance.");if(!$("review-consent").checked)throw Error("Consent to storing and exporting your anonymous judgment.");const r=judgment({query:q,paperId:p.id,title:p.title,url:p.url,rank:i+1,mode,relevance:Number(select.value),fidelity:fidelity.value||null,summaryReviewed:check.checked,reviewer:$("review-code").value.trim()});reviews=reviews.filter(x=>!(x.reviewer===r.reviewer&&x.query===r.query&&x.paperId===r.paperId&&x.mode===r.mode));reviews.push(r);localStorage.setItem("researchlens.reviews.v1",JSON.stringify(reviews));msg.textContent="Judgment saved.";const s=summarizeJudgments(reviews);$("review-status").textContent=s.judgments+" judgments · "+s.reviewers+" reviewer codes · "+s.queries+" queries · "+s.summaryReviews+" source-abstract reviews."}catch(e){msg.textContent=e.message}},"primary"),msg);host.append(card)});
+}
+for(const q of REVIEW_QUERIES){const option=el("option",q);option.value=q;$("review-task").append(option)}
+$("review-start").addEventListener("click",()=>setQuery($("review-task").value));
+$("review-export").addEventListener("click",()=>download(JSON.stringify({schema:1,records:reviews,summary:summarizeJudgments(reviews)},null,2),"researchlens-human-review.json","application/json"));
+$("review-clear").addEventListener("click",()=>{if(confirm("Remove your local review records?")){localStorage.removeItem("researchlens.reviews.v1");reviews=[];renderReview()}});
+
 init();
