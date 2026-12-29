@@ -118,3 +118,9 @@ GitHub Actions runs the 54 regression tests, JavaScript syntax checks, and the o
 Source metadata: [OpenAlex API](https://docs.openalex.org/) and [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/). Model inference: [Transformers.js](https://huggingface.co/docs/transformers.js/).
 
 Original repository history is preserved. This version keeps Python offline model construction, portable static hosting, and browser-local inference.
+
+## Research coverage and independent evaluation upgrade
+
+Topic coverage scans the most recent completed query's up-to-120 unique ranked records. It uses provider topic metadata, marginal counts, observed co-occurrence and a simple independence reference; sparse intersections include source papers from each topic and a follow-up query. These are **not established research gaps** or claims of novelty: query relevance, metadata omissions, incomplete sources and the small sample constrain interpretation. Crossref records without topic labels are not treated as evidence of gaps.
+
+The User study tab includes 24 proposed search tasks, anonymous voluntary graded relevance judgments, optional source-abstract fidelity labels, deduplication, browser-local storage and JSON export. No reviewer data has been collected yet. See [independent evaluation protocol](docs/user-study.md). Existing recorded benchmark results remain unchanged until genuine new judgments are collected and analyzed.
